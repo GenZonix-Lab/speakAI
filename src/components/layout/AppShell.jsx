@@ -6,11 +6,11 @@ import {
   X,
   Flame,
   Sparkles,
-  LogOut,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { SUPPORTED_LANGUAGES } from '../../data/languages';
 import { BrandLogo } from '../ui/BrandLogo';
+import { UserProfile } from '../auth/UserProfile';
 import { NAVIGATION_GROUPS } from './navigationConfig';
 import './AppShell.css';
 
@@ -25,8 +25,6 @@ export function AppShell() {
     setSidebarCollapsed,
     mobileNavOpen,
     setMobileNavOpen,
-    userProfile,
-    leaveWorkspace,
   } = useApp();
 
   const renderNavGroups = (collapsed = false, onNavigate) =>
@@ -92,39 +90,7 @@ export function AppShell() {
               <PanelLeftOpen size={18} />
             </button>
           ) : (
-            <div className="d-flex align-items-center justify-content-between gap-2">
-              <div className="d-flex align-items-center gap-2 min-w-0">
-                <div
-                  className="d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
-                  style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: '50%',
-                    background: 'var(--gs-grad-brand)',
-                    fontSize: '0.8rem',
-                  }}
-                >
-                  {userProfile.avatarInitials}
-                </div>
-                <div className="min-w-0">
-                  <div className="text-truncate fw-semibold" style={{ fontSize: '0.84rem' }}>
-                    {userProfile.name}
-                  </div>
-                  <div className="text-truncate gs-text-dim" style={{ fontSize: '0.72rem' }}>
-                    {userProfile.authMode}
-                  </div>
-                </div>
-              </div>
-              <Link
-                to="/auth/sign-in"
-                onClick={leaveWorkspace}
-                className="gs-btn-ghost p-1"
-                title="Sign out / Auth boundary"
-                aria-label="Sign out"
-              >
-                <LogOut size={16} />
-              </Link>
-            </div>
+            <UserProfile compact />
           )}
         </div>
       </aside>
@@ -153,6 +119,9 @@ export function AppShell() {
             <nav className="gs-sidebar-nav">
               {renderNavGroups(false, () => setMobileNavOpen(false))}
             </nav>
+            <div className="p-3 border-top" style={{ borderColor: 'var(--gs-border-subtle)' }}>
+              <UserProfile compact />
+            </div>
           </aside>
         </>
       )}

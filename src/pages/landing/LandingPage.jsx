@@ -135,11 +135,11 @@ export function LandingPage() {
 
               <div className="d-flex flex-wrap align-items-center gap-3 mb-4">
                 <Link to="/app" className="gs-btn-primary px-4 py-2.5">
-                  Explore Interactive Workspace
+                  Launch SpeakAI
                   <ArrowRight size={17} />
                 </Link>
-                <Link to="/auth/sign-up" className="gs-btn-secondary px-4 py-2.5">
-                  Create Cognito Account
+                <Link to="/auth/sign-in" className="gs-btn-secondary px-4 py-2.5">
+                  Continue with Google
                 </Link>
               </div>
 

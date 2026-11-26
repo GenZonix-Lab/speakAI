@@ -1,20 +1,12 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useMemo, useState } from 'react';
 import { SUPPORTED_LANGUAGES, CEFR_LEVELS } from '../data/languages';
-import { cognitoAuthAdapter } from '../services/auth/cognitoBoundary';
+import { useAuth } from './AuthContext';
 
 const AppContext = createContext(null);
 
-const DEFAULT_USER_PROFILE = {
-  name: 'Elena Rostova',
-  email: 'elena.rostova@genzonix.ai',
-  role: 'Product Manager',
-  audienceTrack: 'Professional',
-  nativeLanguage: 'en',
-  avatarInitials: 'ER',
-  authMode: 'Preview Workspace',
-};
-
 export function AppProvider({ children }) {
+  const { user: authUser, configStatus } = useAuth();
+
   const [activeLanguageCode, setActiveLanguageCode] = useState('es');
   const [proficiencyLevel, setProficiencyLevel] = useState('B1');
   const [dailyGoalMinutes, setDailyGoalMinutes] = useState(30);
@@ -22,8 +14,26 @@ export function AppProvider({ children }) {
   const [streakDays, setStreakDays] = useState(14);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [userProfile, setUserProfile] = useState(DEFAULT_USER_PROFILE);
-  const [sessionActive, setSessionActive] = useState(true);
+
+  // Learner preferences keyed locally; identity (sub, email, name) comes strictly from Cognito
+  const [learnerPrefs, setLearnerPrefs] = useState({
+    role: 'Product Manager',
+    audienceTrack: 'Professional',
+    nativeLanguage: 'en',
+  });
+
+  const userProfile = useMemo(
+    () => ({
+      sub: authUser?.sub || '',
+      name: authUser?.name || 'SpeakAI Learner',
+      email: authUser?.email || '',
+      avatarInitials: authUser?.initials || 'GS',
+      picture: authUser?.picture || '',
+      authMode: authUser ? authUser.provider : 'Unauthenticated',
+      ...learnerPrefs,
+    }),
+    [authUser, learnerPrefs]
+  );
 
   const activeLanguage =
     SUPPORTED_LANGUAGES.find((lang) => lang.code === activeLanguageCode) ||
@@ -32,21 +42,17 @@ export function AppProvider({ children }) {
   const activeLevelInfo =
     CEFR_LEVELS.find((lvl) => lvl.code === proficiencyLevel) || CEFR_LEVELS[2];
 
-  const enterPreviewWorkspace = () => {
-    setSessionActive(true);
-  };
-
-  const leaveWorkspace = async () => {
-    await cognitoAuthAdapter.signOut();
-    setSessionActive(false);
-  };
-
   const addLearningMinutes = (mins) => {
     setTodayMinutes((prev) => prev + mins);
   };
 
   const updateUserProfile = (updates) => {
-    setUserProfile((prev) => ({ ...prev, ...updates }));
+    setLearnerPrefs((prev) => ({
+      ...prev,
+      role: updates.role ?? prev.role,
+      audienceTrack: updates.audienceTrack ?? prev.audienceTrack,
+      nativeLanguage: updates.nativeLanguage ?? prev.nativeLanguage,
+    }));
   };
 
   return (
@@ -70,10 +76,7 @@ export function AppProvider({ children }) {
         setMobileNavOpen,
         userProfile,
         updateUserProfile,
-        sessionActive,
-        enterPreviewWorkspace,
-        leaveWorkspace,
-        authStatus: cognitoAuthAdapter.getProviderStatus(),
+        authStatus: configStatus,
       }}
     >
       {children}
